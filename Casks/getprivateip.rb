@@ -14,13 +14,15 @@ cask "getprivateip" do
 
   app "GetPrivateIP.app"
 
-  uninstall_preflight do
-    # Disconnect first, so DNS and routes go back to normal.
-    helper = "/Library/PrivilegedHelperTools/com.getprivateip.helper"
-    system_command helper, args: ["down"], sudo: true, must_succeed: false if File.exist?(helper)
-  end
-
+  # Disconnect first (the helper's "down"), so DNS and routes go back to
+  # normal, then remove the helper and its files.
   uninstall quit:   "com.getprivateip.app",
+            script: {
+              executable:   "/Library/PrivilegedHelperTools/com.getprivateip.helper",
+              args:         ["down"],
+              sudo:         true,
+              must_succeed: false,
+            },
             delete: [
               "/Library/PrivilegedHelperTools/com.getprivateip.helper",
               "/Library/Application Support/GetPrivateIP",
